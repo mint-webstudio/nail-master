@@ -207,8 +207,8 @@ body{background-color:#f2f2f2;background-blend-mode:multiply}
 #dots button::after { inset: -16px; }
 /* ===== контакти: статичні, без посилань і без реакції на натискання ===== */
 
-/* ===== заливка: одна скорость для всех кнопок (ПК и телефон), полностью проигрывается за 200 мс ===== */
-.bt::before, .bt::after, .cl::before, .cl::after { transition: scale 200ms cubic-bezier(0.83,0,0.17,1) !important; }
+/* ===== заливка: одна скорость для всех кнопок (ПК и телефон), полностью проигрывается за 500 мс ===== */
+.bt::before, .bt::after, .cl::before, .cl::after { transition: scale 500ms cubic-bezier(0.83,0,0.17,1) !important; }
 .bt:hover::before, .bt:hover::after, .bt.tap::before, .bt.tap::after,
 .cl:hover::before, .cl:hover::after, .cl.tap::before, .cl.tap::after { scale: 1 !important; }
 .bt:hover:not(.tap)::before, .bt:hover:not(.tap)::after, .cl:hover:not(.tap)::before, .cl:hover:not(.tap)::after { scale: 0 !important; }
@@ -233,7 +233,7 @@ els.forEach(function(e){if(e.getBoundingClientRect().top<H)now(e)});
 if('IntersectionObserver' in w){var io=new IntersectionObserver(function(es){var k=0;es.forEach(function(x){var t=x.target;if(x.isIntersecting){t.style.setProperty('--d',Math.min(k++,4)*90+'ms');t.classList.add('in');io.unobserve(t)}else if(x.boundingClientRect.bottom<0){now(t);io.unobserve(t)}})},{rootMargin:'0px 0px -8% 0px',threshold:.05});els.forEach(function(e){if(!e.classList.contains('in'))io.observe(e)})}else els.forEach(now);
 function jump(h){var t=d.querySelector(h);if(!t)return;w.scrollTo(0,Math.max(0,t.getBoundingClientRect().top+w.pageYOffset-24));els.forEach(function(x){var r=x.getBoundingClientRect();if(r.top<w.innerHeight&&r.bottom>0)now(x)})}
 var BT=d.querySelectorAll('.bt');
-var FILL=520,FILL_TAP=220,TAP_MAX=300,lastType='',pdAt=0,cur=null,ext=null;
+var FILL=520,FILL_TAP=520,TAP_MAX=500,lastType='',pdAt=0,cur=null,ext=null;
 function hit(e){return e.target&&e.target.closest?e.target.closest('.bt,.cl'):null}
 function clearT(a){if(a.__t){clearTimeout(a.__t);a.__t=null}}
 function reset(a){clearT(a);a.__busy=false;a.classList.remove('tap','rel');a.style.removeProperty('--p')}
@@ -284,10 +284,14 @@ d.addEventListener('click',function(e){
     clearT(a);
     a.classList.remove('rel');
     a.classList.add('tap');
-    a.__t=setTimeout(function(){act(a);reset(a)},FILL_TAP); // заливка проиграна -> переход -> сразу возврат
+    a.__t=setTimeout(function(){act(a);reset(a)},FILL_TAP); // дія після окончання заливки, потім повернути кнопку
     return;
   }
-  mouseBegin(a);
+  /* ПК: переход сразу после клика (заливка уже видна от наведения) */
+  if(a.__busy)return;
+  clearTimeout(a.__t);a.__t=null;
+  a.classList.add('tap');
+  mouseFire(a);
 },true);
 d.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')lastType='keyboard'},true);
 /* back from a messenger, another tab, or a page restored from cache: nothing stays filled */

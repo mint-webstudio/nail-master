@@ -274,6 +274,18 @@ d.addEventListener('pointerdown',function(e){
   lastType=e.pointerType;
   pdAt=performance.now();
   if(ext){var x=ext;ext=null;retract(x)}
+  /* палець: заливка видна, поки палець тримає кнопку */
+  if(e.pointerType!=='mouse'){var h=hit(e);if(h&&!h.__busy){clearT(h);h.classList.remove('rel');h.classList.add('tap')}}
+},true);
+/* палець відпустили: дія виконується і після тапу, і після зажаття; скрол (pointercancel) — без дії */
+d.addEventListener('pointerup',function(e){
+  if(e.pointerType==='mouse')return;
+  var a=hit(e);if(!a||a.__busy)return;
+  a.__busy=true;clearT(a);a.classList.remove('rel');a.classList.add('tap');
+  a.__t=setTimeout(function(){act(a);reset(a)},FILL_TAP);
+},true);
+d.addEventListener('pointercancel',function(e){
+  if(e.pointerType==='mouse')return;var a=hit(e);if(a&&!a.__busy)reset(a);
 },true);
 d.addEventListener('pointerover',function(e){if(e.pointerType!=='mouse')return;var a=hit(e);if(!a)return;if(a.__busy)clearT(a);else a.classList.add('tap')},true);
 d.addEventListener('pointerout',function(e){
@@ -293,7 +305,7 @@ d.addEventListener('click',function(e){
   var a=hit(e); if(!a)return;
   e.preventDefault();
   if(lastType==='touch'||lastType==='pen'){
-    if(a.__busy||performance.now()-pdAt>TAP_MAX)return;   // зажатие — ничего не делаем
+    if(a.__busy)return;   // дію вже виконано у pointerup (тап або зажаття)
     a.__busy=true;
     clearT(a);
     a.classList.remove('rel');
